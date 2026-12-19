@@ -52,6 +52,7 @@ export default async function handler(req, res) {
   const fmap = (fotos && typeof fotos === 'object') ? fotos : {};
   const cliente = { inline_data: { mime_type: 'image/jpeg', data } };
 
+  const T = [Date.now()];
   try {
     // Paso 1: qué es y qué dice
     const p1 = await gemini(key, [cliente, { text:
@@ -59,6 +60,7 @@ export default async function handler(req, res) {
 {"tipo":"aire|tv|porton|otro","marca":"marca impresa o reconocible (vacío si no se ve)","modelo":"código/modelo impreso (vacío si no se ve)","forma":"descripción breve: color, forma, pantalla LCD sí/no, botones destacados"}
 tipo: aire = aire acondicionado (suelen ser blancos con pantalla LCD); tv = televisor o decodificador; porton = llavero chico de portón/alarma.` }]);
 
+    T.push(Date.now());
     const tipo = ['aire', 'tv', 'porton'].includes(p1.tipo) ? p1.tipo : null;
     if (!tipo) return res.status(200).json({ tipo: 'otro', marca: p1.marca || '', modelo: p1.modelo || '', codigos: [], seguro: false,
       explicacion: 'No pudimos reconocer el control en la foto. Probá con otra foto de frente y con buena luz, o escribinos por WhatsApp.' });
@@ -72,6 +74,7 @@ tipo: aire = aire acondicionado (suelen ser blancos con pantalla LCD); tv = tele
     if (mk.length >= 2) { const f = cands.filter(([c]) => (marcas[c] || '').includes(mk)); if (f.length) pool = f; }
     const seen = new Set(); const uniq = pool.filter(([c, f]) => !seen.has(f) && seen.add(f)).slice(0, 80);
     const imgs = await Promise.all(uniq.map(async ([c, f]) => [c, await foto(f)]));
+    T.push(Date.now());
     const parts = [ { text: 'FOTO DEL CLIENTE:' }, cliente,
       { text: `Datos leídos: marca "${p1.marca || ''}", modelo "${p1.modelo || ''}", ${p1.forma || ''}.
 A continuación van las fotos de los controles que vendemos, cada una precedida por su código.` } ];
@@ -84,7 +87,7 @@ Elegí hasta 3 códigos de NUESTRAS fotos que sean el MISMO control que el del c
 Respondé SOLO JSON: {"codigos":["..."],"seguro":true|false,"explicacion":"una frase corta para el cliente, en castellano rioplatense"}
 "seguro" true solo si uno es claramente idéntico al del cliente.` });
     const p2 = await gemini(key, parts, uniq.length > 25);
-    return res.status(200).json({ tipo, marca: p1.marca || '', modelo: p1.modelo || '', codigos: p2.codigos || [], seguro: !!p2.seguro, explicacion: p2.explicacion || '' });
+    return res.status(200).json({ tipo, marca: p1.marca || '', modelo: p1.modelo || '', codigos: p2.codigos || [], seguro: !!p2.seguro, explicacion: p2.explicacion || '', t: T.concat(Date.now()).map((x, i, a) => i ? x - a[i - 1] : 0).slice(1), n: uniq.length });
   } catch (e) {
     return res.status(502).json({ error: 'api', detail: String(e.message || e).slice(0, 300) });
   }

@@ -5,9 +5,10 @@ const ALLOWED = /^https:\/\/(controles-torres[\w-]*\.vercel\.app|controles\.torr
 const FBASE = 'https://csinqzuxvefixwmbpqru.supabase.co/storage/v1/object/public/articulos-fotos/809f7b39-8f43-4f15-b6d7-349df69b6390/';
 const cache = new Map();
 
-async function foto(name) {
+async function foto(name, host) {
   if (cache.has(name)) return cache.get(name);
-  const r = await fetch(FBASE + name);
+  const url = name.startsWith('/ecr/') ? 'https://' + host + name : FBASE + name;
+  const r = await fetch(url);
   if (!r.ok) return null;
   const buf = Buffer.from(await r.arrayBuffer());
   const ext = name.split('.').pop().toLowerCase();
@@ -67,13 +68,13 @@ tipo: aire = aire acondicionado (suelen ser blancos con pantalla LCD); tv = tele
 
     // Paso 2: comparar con nuestras fotos de ese tipo
     const pref = tipo === 'aire' ? /^AR/ : tipo === 'tv' ? /^L\d/ : /^[A-Z][a-z]/;
-    const cands = Object.entries(fmap).filter(([c, f]) => pref.test(c) && /^[\w-]+\.(jpg|jpeg|png|webp)$/i.test(String(f)));
+    const cands = Object.entries(fmap).filter(([c, f]) => pref.test(c) && (/^[\w-]+\.(jpg|jpeg|png|webp)$/i.test(String(f)) || /^\/ecr\/AR\d+\.jpg$/.test(String(f))));
     const marcas = {}; cat.split('\n').forEach(l => { const i = l.indexOf(':'); if (i > 0) marcas[l.slice(0, i).trim()] = l.slice(i + 1).toUpperCase(); });
     const mk = String(p1.marca || '').toUpperCase().trim();
     let pool = cands;
     if (mk.length >= 2) { const f = cands.filter(([c]) => (marcas[c] || '').includes(mk)); if (f.length) pool = f; }
     const seen = new Set(); const uniq = pool.filter(([c, f]) => !seen.has(f) && seen.add(f)).slice(0, 80);
-    const imgs = await Promise.all(uniq.map(async ([c, f]) => [c, await foto(f)]));
+    const imgs = await Promise.all(uniq.map(async ([c, f]) => [c, await foto(f, req.headers.host)]));
     T.push(Date.now());
     const parts = [ { text: 'FOTO DEL CLIENTE:' }, cliente,
       { text: `Datos leídos: marca "${p1.marca || ''}", modelo "${p1.modelo || ''}", ${p1.forma || ''}.

@@ -25,6 +25,7 @@ Mirá la foto del control remoto del cliente. Identificá:
 Después elegí del CATÁLOGO hasta 4 códigos que le sirvan, priorizando los que listan esa marca. Para TV, los códigos son de la forma L###; para aire, AR###; para portón, el nombre del producto.
 CATÁLOGO (código: marcas compatibles):
 ${cat}
+IMPORTANTE: si la foto no es de un control remoto, tipo "otro" y codigos vacío. Si no se lee la marca ni el modelo, poné "seguro":false y en la explicación pedile que saque otra foto donde se vea la marca (suele estar arriba o atrás del control) o que nos escriba por WhatsApp. No inventes marcas.
 Respondé SOLO un JSON, sin texto alrededor:
 {"tipo":"aire|tv|porton|otro","marca":"","modelo":"","codigos":["..."],"seguro":true,"explicacion":"una frase corta para el cliente, en castellano rioplatense"}`;
 

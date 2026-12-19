@@ -4,6 +4,7 @@ export const config = { api: { bodyParser: { sizeLimit: '4mb' } }, maxDuration: 
 const ALLOWED = /^https:\/\/(controles-torres[\w-]*\.vercel\.app|controles\.torreselectronica\.com\.ar)$/;
 const FBASE = 'https://csinqzuxvefixwmbpqru.supabase.co/storage/v1/object/public/articulos-fotos/809f7b39-8f43-4f15-b6d7-349df69b6390/';
 const cache = new Map();
+import sharp from 'sharp';
 
 async function foto(name, host) {
   if (cache.has(name)) return cache.get(name);
@@ -58,10 +59,23 @@ export default async function handler(req, res) {
     // Paso 1: qué es y qué dice
     const p1 = await gemini(key, [cliente, { text:
 `Mirá la foto de este control remoto. Respondé SOLO JSON:
-{"tipo":"aire|tv|porton|otro","marca":"marca impresa o reconocible (vacío si no se ve)","modelo":"código/modelo impreso (vacío si no se ve)","forma":"descripción breve: color, forma, pantalla LCD sí/no, botones destacados"}
+{"tipo":"aire|tv|porton|otro","marca":"marca impresa o reconocible (vacío si no se ve)","modelo":"código/modelo impreso (vacío si no se ve)","forma":"descripción detallada: color del cuerpo, forma, pantalla LCD sí/no, orden de los bloques de botones de arriba hacia abajo, botones de apps (Netflix, YouTube, Prime, Google Play, etc.), color de botones especiales","box":[ymin,xmin,ymax,xmax]}\nbox = recuadro del control remoto en la foto, en escala 0-1000.
 tipo: aire = aire acondicionado (suelen ser blancos con pantalla LCD); tv = televisor o decodificador; porton = llavero chico de portón/alarma.` }]);
 
     T.push(Date.now());
+    let crop = cliente;
+    try {
+      const b = p1.box;
+      if (Array.isArray(b) && b.length === 4) {
+        const buf = Buffer.from(data, 'base64'); const img = sharp(buf).rotate(); const m = await img.metadata();
+        const W = m.width, H = m.height; const pad = 0.04;
+        let y0 = Math.max(0, b[0] / 1000 - pad) * H, x0 = Math.max(0, b[1] / 1000 - pad) * W, y1 = Math.min(1, b[2] / 1000 + pad) * H, x1 = Math.min(1, b[3] / 1000 + pad) * W;
+        if (x1 - x0 > 20 && y1 - y0 > 20) {
+          const out = await sharp(buf).rotate().extract({ left: Math.round(x0), top: Math.round(y0), width: Math.round(x1 - x0), height: Math.round(y1 - y0) }).resize({ height: 900, withoutEnlargement: false }).jpeg({ quality: 85 }).toBuffer();
+          crop = { inline_data: { mime_type: 'image/jpeg', data: out.toString('base64') } };
+        }
+      }
+    } catch (e) {}
     const tipo = ['aire', 'tv', 'porton'].includes(p1.tipo) ? p1.tipo : null;
     if (!tipo) return res.status(200).json({ tipo: 'otro', marca: p1.marca || '', modelo: p1.modelo || '', codigos: [], seguro: false,
       explicacion: 'No pudimos reconocer el control en la foto. Probá con otra foto de frente y con buena luz, o escribinos por WhatsApp.' });
@@ -76,7 +90,7 @@ tipo: aire = aire acondicionado (suelen ser blancos con pantalla LCD); tv = tele
     const seen = new Set(); const uniq = pool.filter(([c, f]) => !seen.has(f) && seen.add(f)).slice(0, 80);
     const imgs = await Promise.all(uniq.map(async ([c, f]) => [c, await foto(f, req.headers.host)]));
     T.push(Date.now());
-    const parts = [ { text: 'FOTO DEL CLIENTE:' }, cliente,
+    const parts = [ { text: 'FOTO DEL CLIENTE (recortada al control):' }, crop,
       { text: `Datos leídos: marca "${p1.marca || ''}", modelo "${p1.modelo || ''}", ${p1.forma || ''}.
 A continuación van las fotos de los controles que vendemos, cada una precedida por su código.` } ];
     for (const [c, im] of imgs) if (im) parts.push({ text: 'Código ' + c + ':' }, { inline_data: { mime_type: im.mime, data: im.data } });
@@ -84,10 +98,10 @@ A continuación van las fotos de los controles que vendemos, cada una precedida 
 `Además, esta lista dice qué marcas sirve cada código (código: marcas):
 ${cat}
 
-Elegí hasta 3 códigos de NUESTRAS fotos que sean el MISMO control que el del cliente o uno equivalente: compará forma del cuerpo, pantalla, disposición y color de los botones, y logotipos. Si se leyó la marca, priorizá los códigos que la listan. Ordená del más parecido al menos.
+Compará con cuidado, uno por uno: forma y color del cuerpo, cantidad y ubicación de botones de apps (Netflix, YouTube, Prime, etc.), forma del pad de navegación (redondo/cuadrado), si los números están arriba o abajo, botones de colores. Elegí hasta 3 códigos de NUESTRAS fotos que sean el MISMO control que el del cliente o uno equivalente: compará forma del cuerpo, pantalla, disposición y color de los botones, y logotipos. Si se leyó la marca, priorizá los códigos que la listan. Ordená del más parecido al menos.
 Respondé SOLO JSON: {"codigos":["..."],"seguro":true|false,"explicacion":"una frase corta para el cliente, en castellano rioplatense"}
 "seguro" true SOLO si uno es visualmente idéntico (misma forma de cuerpo y misma botonera). Si es de la misma familia o tiene funciones parecidas pero distinta forma, "seguro" false y en la explicación decí que es compatible pero no idéntico y que nos mande la foto por WhatsApp para confirmar. Nunca digas "reemplazo exacto" si no es idéntico.` });
-    const p2 = await gemini(key, parts, uniq.length > 25, 2048);
+    const p2 = await gemini(key, parts, uniq.length > 40, 4096);
     return res.status(200).json({ tipo, marca: p1.marca || '', modelo: p1.modelo || '', codigos: p2.codigos || [], seguro: !!p2.seguro, explicacion: p2.explicacion || '', t: T.concat(Date.now()).map((x, i, a) => i ? x - a[i - 1] : 0).slice(1), n: uniq.length });
   } catch (e) {
     return res.status(502).json({ error: 'api', detail: String(e.message || e).slice(0, 300) });

@@ -85,7 +85,7 @@ ${cat}
 
 Elegí hasta 3 códigos de NUESTRAS fotos que sean el MISMO control que el del cliente o uno equivalente: compará forma del cuerpo, pantalla, disposición y color de los botones, y logotipos. Si se leyó la marca, priorizá los códigos que la listan. Ordená del más parecido al menos.
 Respondé SOLO JSON: {"codigos":["..."],"seguro":true|false,"explicacion":"una frase corta para el cliente, en castellano rioplatense"}
-"seguro" true solo si uno es claramente idéntico al del cliente.` });
+"seguro" true SOLO si uno es visualmente idéntico (misma forma de cuerpo y misma botonera). Si es de la misma familia o tiene funciones parecidas pero distinta forma, "seguro" false y en la explicación decí que es compatible pero no idéntico y que nos mande la foto por WhatsApp para confirmar. Nunca digas "reemplazo exacto" si no es idéntico.` });
     const p2 = await gemini(key, parts, uniq.length > 25, 2048);
     return res.status(200).json({ tipo, marca: p1.marca || '', modelo: p1.modelo || '', codigos: p2.codigos || [], seguro: !!p2.seguro, explicacion: p2.explicacion || '', t: T.concat(Date.now()).map((x, i, a) => i ? x - a[i - 1] : 0).slice(1), n: uniq.length });
   } catch (e) {

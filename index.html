@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controles remotos Torres Electrónica</title>
+<meta name="claude:search" content="Buscador de controles remotos de reemplazo para aire acondicionado, televisores y portones automáticos. La persona escribe la marca o el modelo, o sube una foto de su control viejo, y la página le indica qué control le sirve y le permite pedirlo por WhatsApp. Catálogo de tienda con fondo blanco, negro y amarillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#5c5c5c,#b3b3b3);--card:light-dark(#f5f5f2,#1d1d1d);--line:light-dark(#e2e2dc,#333);--yel:#ffcc00;--blk:#141414;--ok:light-dark(#0b7a3b,#5fd38d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+a{color:inherit}
+button,input,select{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--blk);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
+.logo{width:38px;height:38px;border-radius:9px;background:var(--yel);color:var(--blk);display:grid;place-items:center;font-weight:800;font-size:20px}
+.top b{font-size:17px}.top span{color:#cfcfcf;font-size:14px}
+.top a.wa{margin-left:auto;background:var(--yel);color:var(--blk);text-decoration:none;font-weight:600;padding:9px 14px;border-radius:999px;font-size:15px}
+.hero{background:var(--yel);color:var(--blk)}
+.hero .wrap{padding-block:30px 26px}
+.hero h1{font-size:clamp(30px,5vw,48px);font-weight:800;max-width:16ch}
+.hero p{margin:10px 0 18px;max-width:60ch;font-size:17px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:2px solid var(--blk);background:transparent;color:var(--blk);padding:9px 16px;border-radius:999px;font-weight:600;cursor:pointer;min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--blk);color:var(--yel)}
+.find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.find input{width:100%;padding:14px 16px;font-size:17px;border:2px solid var(--blk);border-radius:12px;background:#fff;color:#141414}
+.find input:focus-visible,.tabs button:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 18px;font-weight:700;cursor:pointer;text-decoration:none;min-height:48px}
+.btn.dark{background:var(--blk);color:var(--yel)}
+.photo{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.photo label{cursor:pointer}
+.photo small{font-size:14px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+<header class="top"><div class="wrap">
+  <div class="logo">T</div>
+  <div><b>Torres Electrónica</b><br><span>Controles remotos · San Martín 1112, San Miguel de Tucumán</span></div>
+  <a class="wa" id="waTop" href="#">WhatsApp 3865 57-4812</a>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <h1>Encontrá el control que reemplaza al tuyo</h1>
+  <p>Escribí la marca o el modelo de tu aire, tele o portón. O sacale una foto al control viejo y te decimos cuál te sirve.</p>
+  <div class="tabs" role="group" aria-label="Tipo de control">
+    <button type="button" data-t="aire" aria-pressed="true">Aire acondicionado</button>
+    <button type="button" data-t="tv" aria-pressed="false">Televisor</button>
+    <button type="button" data-t="porton" aria-pressed="false">Portón</button>
+  </div>
+  <form class="find" id="form" autocomplete="off">
+    <input id="q" type="search" placeholder="Ej: BGH, Samsung, Philco, Rossi" aria-label="Marca o modelo">
+    <button class="btn dark" type="submit">Buscar</button>
+  </form>
+  <div class="photo">
+    <label class="btn dark" for="file">📷 Sacale una foto a tu control</label>
+    <input id="file" type="file" accept="image/*" capture="environment">
+    <small>Que se vea bien la marca o el modelo escrito en el control.</small>
+  </div>
+</div></section>
+
+<style>
+.res .wrap{padding-block:26px}
+.status{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;flex-wrap:wrap}
+.status img{width:120px;height:120px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.status p{margin:0}
+.status .msg{flex:1 1 260px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px;max-width:320px}
+.bar i{display:block;height:100%;width:0;background:var(--yel);transition:width .3s}
+.count{color:var(--mute);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card .h{display:flex;align-items:center;gap:10px}
+.card svg{flex:none}
+.card h3{font-size:22px}
+.card .k{font-size:13px;color:var(--mute)}
+.card .br{font-size:15px}
+.card .br mark{background:var(--yel);color:#141414;border-radius:4px;padding:0 3px}
+.card .pr{font-size:20px;font-weight:800}
+.card .pr small{font-size:13px;font-weight:400;color:var(--mute)}
+.card .btn{background:#1f9d55;color:#fff;margin-top:auto}
+.empty{background:var(--card);border-radius:14px;padding:18px;border:1px dashed var(--line)}
+.why{font-size:14px;color:var(--mute)}
+</style>
+<section class="res"><div class="wrap">
+  <div class="status" id="status" hidden></div>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden></div>
+</div></section>
+
+<style>
+.info{border-top:1px solid var(--line)}
+.info .wrap{padding-block:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.info h2{font-size:20px;margin-bottom:6px}
+.info p{margin:0;color:var(--mute)}
+footer{background:var(--blk);color:#cfcfcf;font-size:14px}
+footer .wrap{padding-block:16px}
+</style>
+<section class="info"><div class="wrap">
+  <div><h2>Retiralo en el local</h2><p>San Martín 1112, San Miguel de Tucumán. Te lo dejamos probado.</p></div>
+  <div><h2>O te lo llevamos</h2><p>Envío en moto dentro de San Miguel de Tucumán. Coordinamos por WhatsApp.</p></div>
+  <div><h2>¿No lo encontrás?</h2><p>Mandanos una foto de tu control por WhatsApp y te decimos cuál te sirve.</p></div>
+</div></section>
+<footer><div class="wrap">Torres Electrónica · Controles para aire acondicionado, TV y portones automáticos</div></footer>
+
+<script id="data" type="application/json">[{"c":"AR897","t":"aire","b":["CROWN MUSTANG"]},{"c":"AR896","t":"aire","b":["TOSHIBA"]},{"c":"AR894","t":"aire","b":["CARRIER","BGH","SANYO","MIDEA"]},{"c":"AR800A","t":"aire","b":["TOP HOUSE","PHILCO","ALASKA","MK TECH","ELECTROLUX","KELVINATOR"]},{"c":"AR900","t":"aire","b":["NOBLEX","BGH","PHILCO","MIDEA","CARRIER","SAMSUNG"]},{"c":"AR895","t":"aire","b":["YORK","SURREY","CARRIER"]},{"c":"AR893","t":"aire","b":["SANYO","NOBLEX","BGH","PHILCO","MIDEA"]},{"c":"AR892","t":"aire","b":["CARRIER"]},{"c":"AR891","t":"aire","b":["FIRSTLINE","SURREY","ARISTON"]},{"c":"AR890","t":"aire","b":["TCL","RCA","DELONGHI","ELECTRA","HITACHI","SIGMA","KELVINATOR","DAEWOO","PHILCO"]},{"c":"AR889","t":"aire","b":["SAMSUNG"]},{"c":"AR887","t":"aire","b":["SAMSUNG"]},{"c":"AR886","t":"aire","b":["SAMSUNG"]},{"c":"AR885","t":"aire","b":["PHILCO"]},{"c":"AR884","t":"aire","b":["SAMSUNG"]},{"c":"AR883","t":"aire","b":["TOSHIBA"]},{"c":"AR882","t":"aire","b":["ARISTON","WINS"]},{"c":"AR881","t":"aire","b":["YORK"]},{"c":"AR880","t":"aire","b":["SURREY","CARRIER","BRYANT"]},{"c":"AR879","t":"aire","b":["SURREY","CARRIER","BRYANT"]},{"c":"AR878","t":"aire","b":["TADIRAN","TECO","SIGMA","CANDY"]},{"c":"AR877","t":"aire","b":["TADIRAN","ELECTRA","NEX","HYUNDAI","TCL"]},{"c":"AR876","t":"aire","b":["HOME MATE","DAEWOO","PHILCO"]},{"c":"AR875","t":"aire","b":["MIDEA","BGH","ALASKA","SUPER GENERAL"]},{"c":"AR874","t":"aire","b":["YORK","ELECTRA","AIRWELL"]},{"c":"AR873","t":"aire","b":["ELECTRA","PEABODY","HITACHI","SIGMA"]},{"c":"AR872","t":"aire","b":["HISENSE","ELECTROLUX","LIKON"]},{"c":"AR871","t":"aire","b":["RCA","SOURCE 1","KELVINATOR","AUX","REETECH","HYUNDAI"]},{"c":"AR869","t":"aire","b":["TOP HOUSE","ALASKA","BGH","ZIMAL"]},{"c":"AR870","t":"aire","b":["Placas universales"]},{"c":"AR868","t":"aire","b":["TCL","RCA","DELONGHI","KELVINATOR","SIGMA","DAEWOO"]},{"c":"AR867","t":"aire","b":["NEXT","HYUNDAI","ELECTRA","HITACHI","TCL"]},{"c":"AR866","t":"aire","b":["ROWA","AKIRA","TOP HOUSE","ZENITH"]},{"c":"AR865","t":"aire","b":["TOSHIBA","MK TECH","REETECH"]},{"c":"AR863","t":"aire","b":["MIDEA","AIRFEL","KLIMAIRE","SURREY","SUPER GENERAL"]},{"c":"AR862","t":"aire","b":["SURREY","CARRIER","KELVINATOR","PHILCO","GPLUS"]},{"c":"AR861","t":"aire","b":["SURREY","CARRIER","BGH"]},{"c":"AR860","t":"aire","b":["DAIKIN"]},{"c":"AR859","t":"aire","b":["ZENITH","PANORAMIC"]},{"c":"AR858","t":"aire","b":["AUDINAC","STANDARD ELECTRIC","AURORA","MARSHALL"]},{"c":"AR857","t":"aire","b":["SAMSUNG"]},{"c":"AR856","t":"aire","b":["SANYO","PHILCO","NOBLEX","SIAM"]},{"c":"AR855","t":"aire","b":["LG"]},{"c":"AR854","t":"aire","b":["WHIRLPOOL"]},{"c":"AR853","t":"aire","b":["PHILCO","NOBLEX"]},{"c":"AR852","t":"aire","b":["GENERAL ELECTRIC","BLUESTAR","HYUNDAI"]},{"c":"AR851","t":"aire","b":["ELECTROLUX","HISENSE","MK TECH","TADIRAN"]},{"c":"AR850","t":"aire","b":["DAEWOO","TOP HOUSE","WESTINGHOUSE"]},{"c":"AR849","t":"aire","b":["NOBLEX","PHILCO","SANSEI"]},{"c":"AR848","t":"aire","b":["COVENTRY","FIRSTLINE","HITACHI"]},{"c":"AR847","t":"aire","b":["YORK"]},{"c":"AR846","t":"aire","b":["BGH"]},{"c":"AR845","t":"aire","b":["SURREY","CARRIER"]},{"c":"AR844","t":"aire","b":["SURREY","CARRIER"]},{"c":"AR843","t":"aire","b":["LG"]},{"c":"AR842","t":"aire","b":["CARRIER","FEDDERS"]},{"c":"AR841","t":"aire","b":["LG","BGH","MARSHALL","TOP HOUSE"]},{"c":"AR840","t":"aire","b":["HITACHI","KELVINATOR"]},{"c":"AR839","t":"aire","b":["YORK","RELAX","ELECTRA"]},{"c":"AR838","t":"aire","b":["YORK","ELECTRA"]},{"c":"AR837","t":"aire","b":["ELECTROLUX"]},{"c":"AR836","t":"aire","b":["SANYO","KELVINATOR"]},{"c":"AR835","t":"aire","b":["BGH","KOMECO"]},{"c":"AR834","t":"aire","b":["YORK"]},{"c":"AR833","t":"aire","b":["BGH","HISENSE","YORK"]},{"c":"AR832","t":"aire","b":["YORK","BLUE STAR","LUXAIRE"]},{"c":"AR831","t":"aire","b":["TOP HOUSE","RECCO","SOURCE 1"]},{"c":"AR830","t":"aire","b":["PHILCO","SANYO","NOBLEX","SIGMA","TRANE","WESTINGHOUSE"]},{"c":"AR829","t":"aire","b":["ATMA","AIRFEL"]},{"c":"AR828","t":"aire","b":["MK TECH","ZENITH","VOLTAS","CHANGHONG"]},{"c":"AR827","t":"aire","b":["ZENITH","SANYO","NOBLEX","CARDIFF","COVENTRY","PANORAMIC"]},{"c":"AR826","t":"aire","b":["HISENSE","BLUESKY","ELECTROLUX","RECCO","SIGMA","TOSHIBA"]},{"c":"AR825","t":"aire","b":["SAMSUNG"]},{"c":"AR824","t":"aire","b":["FIRSTLINE","HOME","YORK","HISENSE","GALANZ","BLUESKY","WESTINGHOUSE"]},{"c":"AR823","t":"aire","b":["WHIRLPOOL","COOLTIME","SIGMA"]},{"c":"AR822","t":"aire","b":["CARRIER"]},{"c":"AR821","t":"aire","b":["TOP HOUSE","ELECTROLUX","BLUESTAR","CARRIER","SURREY","MIDEA","BEKO","GRUNDIG"]},{"c":"AR820","t":"aire","b":["SURREY","CARRIER","TEMPSTAR","SPRINGER","MIDEA"]},{"c":"AR819","t":"aire","b":["HITACHI","RCA","TCL","DAEWOO","KELVINATOR","ELECTROLUX"]},{"c":"AR818","t":"aire","b":["LG"]},{"c":"AR817","t":"aire","b":["SANYO","PHILCO","CARDIFF","SIGMA","HOME","NOBLEX","GREE"]},{"c":"AR816","t":"aire","b":["TCL","RCA","DELONGHI","HITACHI","HYUNDAI","SIGMA","NEX","DAEWOO"]},{"c":"AR815","t":"aire","b":["BGH","MIDEA","COMFEE","TADIRAN","KOMECO","ARISTON"]},{"c":"AR814","t":"aire","b":["MIDEA","BGH"]},{"c":"AR813","t":"aire","b":["RCA","KELVINATOR"]},{"c":"AR812","t":"aire","b":["ELECTRA","CANDY","PEABODY","HISENSE","KELON","ARISTON","RECCO"]},{"c":"AR811","t":"aire","b":["SURREY","MIDEA","SPRINGER","BGH","MK TECH","TRANE"]},{"c":"AR810","t":"aire","b":["HISENSE","COOLTIME","ALASKA","SIGMA","WHIRLPOOL"]},{"c":"AR809","t":"aire","b":["LG","BGH","MARSHALL"]},{"c":"AR808","t":"aire","b":["SANYO","NOBLEX","LUXMAN","COVENTRY","SIGMA","ELECTROLUX","PHILCO"]},{"c":"AR807","t":"aire","b":["SAMSUNG"]},{"c":"AR806","t":"aire","b":["HITACHI","TCL","RCA","DELONGHI","KELVINATOR","HYUNDAI","SIGMA","RECCO","HITPLUS"]},{"c":"AR805","t":"aire","b":["BGH","LONGVIE","ALASKA","WHIRLPOOL","MIDEA"]},{"c":"AR804","t":"aire","b":["ELECTRA","CARRIER","DAEWOO","YORK"]},{"c":"AR803","t":"aire","b":["HITACHI","TCL","RCA","ELECTRA","KELVINATOR"]},{"c":"AR802","t":"aire","b":["WESTINGHOUSE","SANYO","HISENSE","FIRSTLINE","MK TECH","COVENTRY","ELECTROLUX"]},{"c":"AR801","t":"aire","b":["SANYO","ALASKA","COVENTRY","FEDDERS","NOBLEX","PHILCO","PANASONIC","YORK","TADIRAN"]},{"c":"AR800","t":"aire","b":["TOP HOUSE","PHILCO","ALASKA","MK TECH","ELECTROLUX","KELVINATOR","CONQUEROR"]},{"c":"L675","t":"tv","b":["BGH","RCA","TCL"]},{"c":"L674","t":"tv","b":["HDPLAYER","LG","ORYX"]},{"c":"L673","t":"tv","b":["AIWA","BGH","JOOG","MASTER-G"]},{"c":"L672","t":"tv","b":["DALTON","TALENT","MICROSONIC"]},{"c":"L671","t":"tv","b":["DALTON","TALENT","MICROSONIC"]},{"c":"L670","t":"tv","b":["LG"]},{"c":"L669","t":"tv","b":["SAMSUNG"]},{"c":"L668","t":"tv","b":["JAM","LUO","NAPOLI","RDI"]},{"c":"L667","t":"tv","b":["AIWA","ENOVA","SANSUI"]},{"c":"L666","t":"tv","b":["AUDISAT","VIEWSONIC"]},{"c":"L665","t":"tv","b":["HISENSE","NOBLEX","TCL","(Roku)"]},{"c":"L664","t":"tv","b":["CMB","ELECTROSTAR","SANKEY","SERIE DORADA","TOKYO","XION"]},{"c":"L663","t":"tv","b":["COBY","JOOG","LUO","MAGNAVOX","XION"]},{"c":"L661","t":"tv","b":["HYUNDAI","QUANTIC","QUINT","TEDGE"]},{"c":"L660","t":"tv","b":["PHILIPS"]},{"c":"L658","t":"tv","b":["LG"]},{"c":"L657","t":"tv","b":["MOTOROLA"]},{"c":"L656","t":"tv","b":["HISENSE"]},{"c":"L654","t":"tv","b":["THS","HISENSE"]},{"c":"L649","t":"tv","b":["OYILITY"]},{"c":"L646","t":"tv","b":["AOC","ROKU"]},{"c":"L645","t":"tv","b":["BGH"]},{"c":"L642","t":"tv","b":["DAIHATSU","NOBLEX","PHILCO"]},{"c":"L641","t":"tv","b":["DAIHATSU","NOBLEX","PHILCO"]},{"c":"L640","t":"tv","b":["SAMSUNG"]},{"c":"L639","t":"tv","b":["SANYO"]},{"c":"L638","t":"tv","b":["MOTOROLA","PHILCO","NOBLEX"]},{"c":"L636","t":"tv","b":["CANDY","AURORA"]},{"c":"L635","t":"tv","b":["BIONICA","OYILITY"]},{"c":"L634","t":"tv","b":["SIERA"]},{"c":"L633","t":"tv","b":["CANDY"]},{"c":"L632","t":"tv","b":["KANJI","KODAK","CROWN MUSTANG","OYILITY","CAIXUN","DINAX"]},{"c":"L630","t":"tv","b":["PHILIPS"]},{"c":"L628","t":"tv","b":["TELEFUNKEN","TOP HOUSE","KODAK","BGH"]},{"c":"L627","t":"tv","b":["NOBLEX","HISENSE"]},{"c":"L626","t":"tv","b":["AOC"]},{"c":"L625","t":"tv","b":["JVC","OYILITY","PREMIER","QUASAR"]},{"c":"L622","t":"tv","b":["ÉPICO"]},{"c":"L621","t":"tv","b":["PHILCO","NOBLEX","STAR BLUE","CROWN MUSTANG"]},{"c":"L620","t":"tv","b":["PHILIPS"]},{"c":"L619","t":"tv","b":["SERIE DORADA","CMB","TOKYO","SANKEY"]},{"c":"L618","t":"tv","b":["QUINT","HYUNDAI","QUANTIC","TEDGE"]},{"c":"L617","t":"tv","b":["ENOVA"]},{"c":"L616","t":"tv","b":["LG"]},{"c":"L615","t":"tv","b":["PHILCO","NOBLEX","RCA","ONN","AIWA"]},{"c":"L614","t":"tv","b":["TCL","RCA","ADMIRAL"]},{"c":"L612","t":"tv","b":["OYILITY"]},{"c":"L611","t":"tv","b":["OYILITY"]},{"c":"L600","t":"tv","b":["HYUNDAI","PHILCO","RCA","ONN"]},{"c":"L599","t":"tv","b":["HISENSE","TOP HOUSE","NOBLEX","SANYO","TEDGE","BGH","JVC"]},{"c":"L598","t":"tv","b":["HYUNDAI","MASTER-G","RECCO","PHILCO","QUASAR","KIOTO","JVC","NEX"]},{"c":"L596","t":"tv","b":["NOBLEX","SANYO","PHILCO","HISENSE","SANSEI","BGH"]},{"c":"L595","t":"tv","b":["NOBLEX","HISENSE","SANSEI","PHILCO","SANYO","TEDGE","BGH"]},{"c":"L593","t":"tv","b":["JVC"]},{"c":"L592","t":"tv","b":["LG"]},{"c":"L591","t":"tv","b":["PHILIPS"]},{"c":"L590","t":"tv","b":["SAMSUNG"]},{"c":"L588","t":"tv","b":["LG"]},{"c":"L587","t":"tv","b":["TOP HOUSE","HYUNDAI"]},{"c":"L586","t":"tv","b":["SAMSUNG"]},{"c":"L585","t":"tv","b":["NOBLEX","ADMIRAL","SMARTLIFE","KEN BROWN"]},{"c":"L584B","t":"tv","b":["KANJI","CROWN MUSTANG","KODAK","CAIXUN","DINAX","MASTER-G"]},{"c":"L584","t":"tv","b":["KANJI","CROWN MUSTANG","KODAK","CAIXUN","DINAX","MASTER-G"]},{"c":"L583","t":"tv","b":["VIEWSONIC"]},{"c":"L582","t":"tv","b":["RCA"]},{"c":"L580","t":"tv","b":["KANJI","MICROSONIC","OYILITY","CROWN MUSTANG"]},{"c":"L579","t":"tv","b":["KANJI","JVC","CMB"]},{"c":"L578","t":"tv","b":["KANJI","OYILITY","MICROSONIC","HYUNDAI"]},{"c":"L577","t":"tv","b":["NOBLEX","ADMIRAL","SMARTLIFE","JAMES","KEN BROWN","MASTER-G"]},{"c":"L576","t":"tv","b":["TOP HOUSE","TELEFUNKEN","SMARTLIFE","BGH","KODAK","DATSUN","IRT"]},{"c":"L575","t":"tv","b":["NOBLEX","ADMIRAL","SMARTLIFE"]},{"c":"L571","t":"tv","b":["SAMSUNG"]},{"c":"L570","t":"tv","b":["AIWA","HOGARNET","PANORAMIC","NET RUNNER","SPICA","JAM","RDI"]},{"c":"L569","t":"tv","b":["TOP HOUSE","THS"]},{"c":"L568","t":"tv","b":["EMEZETA","STEEL HOME","WESTERN ELECTRIC","MINISONIC","PANORAMIC"]},{"c":"L567","t":"tv","b":["JVC","CMB","KANJI"]},{"c":"L566","t":"tv","b":["BIXLER","AIWA","AUDISAT","CMB"]},{"c":"L565","t":"tv","b":["EMEZETA","KANJI","OYILITY"]},{"c":"L564","t":"tv","b":["STEEL HOME","MINISONIC","PANORAMIC","WESTERN ELECTRIC","WINS","EMEZETA"]},{"c":"L563","t":"tv","b":["OYILITY","JAM","CMB","WESTPOINT"]},{"c":"L561","t":"tv","b":["VIEWSONIC","QUANTIC","AUDINAC","BLUMET","COOP","DALTON","CROWN MUSTANG","KANJI"]},{"c":"L559","t":"tv","b":["THS"]},{"c":"L558","t":"tv","b":["SKYWORTH"]},{"c":"L557","t":"tv","b":["SONY"]},{"c":"L554","t":"tv","b":["TCL","RCA"]},{"c":"L553P","t":"tv","b":["NOBLEX","PHILCO","SANSEI"]},{"c":"L552","t":"tv","b":["SKYWORTH"]},{"c":"L550","t":"tv","b":["STEEL HOME","MINISONIC","PANORAMIC","RDH","WESTERN ELECTRIC"]},{"c":"L549","t":"tv","b":["BIXLER","GOLDSTAR"]},{"c":"L547","t":"tv","b":["GOLDSTAR","ZENITH","BIXLER"]},{"c":"L546","t":"tv","b":["AOC"]},{"c":"L544","t":"tv","b":["THS","TOP HOUSE"]},{"c":"L543","t":"tv","b":["KANJI","OYILITY"]},{"c":"L542","t":"tv","b":["OLYMPIC","DIPLOMATIC"]},{"c":"L541","t":"tv","b":["OYILITY"]},{"c":"L540","t":"tv","b":["PHILIPS"]},{"c":"L536","t":"tv","b":["GRUNDIG"]},{"c":"L535","t":"tv","b":["MASTER-G"]},{"c":"L534","t":"tv","b":["TCL","RCA"]},{"c":"L532","t":"tv","b":["RCA","TCL","HITACHI"]},{"c":"L531","t":"tv","b":["CROWN MUSTANG","VIEWSONIC","AUDINAC","DALTON"]},{"c":"L530","t":"tv","b":["ONN"]},{"c":"L528","t":"tv","b":["AOC"]},{"c":"L527","t":"tv","b":["NOBLEX","PHILCO"]},{"c":"L524","t":"tv","b":["TOSHIBA"]},{"c":"L521","t":"tv","b":["ILO"]},{"c":"L520","t":"tv","b":["SAMSUNG"]},{"c":"L519","t":"tv","b":["JVC"]},{"c":"L518","t":"tv","b":["KEN BROWN","MASTER-G","JAMES"]},{"c":"L517","t":"tv","b":["HITACHI","TCL","RCA"]},{"c":"L516","t":"tv","b":["LG"]},{"c":"L515","t":"tv","b":["HISENSE"]},{"c":"L514","t":"tv","b":["LG"]},{"c":"L513","t":"tv","b":["RANSER"]},{"c":"L511","t":"tv","b":["AOC"]},{"c":"L510","t":"tv","b":["LG"]},{"c":"L509","t":"tv","b":["PHILIPS"]},{"c":"L508","t":"tv","b":["AOC"]},{"c":"L505","t":"tv","b":["TALENT","JVC"]},{"c":"L499","t":"tv","b":["TOP HOUSE"]},{"c":"L498TH2","t":"tv","b":["RCA","ADMIRAL"]},{"c":"L498TH","t":"tv","b":["TOP HOUSE"]},{"c":"L497","t":"tv","b":["TOP HOUSE"]},{"c":"L496","t":"tv","b":["PHILIPS"]},{"c":"L495","t":"tv","b":["TCL","HITACHI"]},{"c":"L494","t":"tv","b":["ILO"]},{"c":"L493","t":"tv","b":["TOP HOUSE"]},{"c":"L492","t":"tv","b":["TOP HOUSE"]},{"c":"L491","t":"tv","b":["PHILIPS"]},{"c":"L490","t":"tv","b":["PHILIPS"]},{"c":"L489","t":"tv","b":["NEX"]},{"c":"L488","t":"tv","b":["RCA"]},{"c":"L486","t":"tv","b":["JVC","MASTER-G","NOBLEX","HITACHI"]},{"c":"L485","t":"tv","b":["DAEWOO","ADMIRAL","TCL","HYUNDAI"]},{"c":"L484","t":"tv","b":["WINS","MASTI","ILO","LARK","AURORA"]},{"c":"L483","t":"tv","b":["TCL","TOP HOUSE","RCA"]},{"c":"L482","t":"tv","b":["TOP HOUSE"]},{"c":"L481","t":"tv","b":["LG"]},{"c":"L480","t":"tv","b":["KANJI"]},{"c":"L479","t":"tv","b":["TONOMAC","ADMIRAL","KEN BROWN"]},{"c":"L478","t":"tv","b":["SONY"]},{"c":"L477","t":"tv","b":["LG"]},{"c":"L476","t":"tv","b":["PHILIPS"]},{"c":"L475","t":"tv","b":["TCL","HITACHI","JVC","PIONEER","SANYO","NOBLEX","PHILCO","DAEWOO"]},{"c":"L474","t":"tv","b":["HITACHI","TELEFUNKEN"]},{"c":"L473","t":"tv","b":["ILO","GRUNDIG"]},{"c":"L472","t":"tv","b":["WINS","MASTER-G"]},{"c":"L471","t":"tv","b":["PIONEER","JVC","HITACHI"]},{"c":"L470","t":"tv","b":["DEWO","RECCO","NEX","TELEFUNKEN","TCL","RCA","BGH"]},{"c":"L469","t":"tv","b":["ILO","SANYO","TOP HOUSE"]},{"c":"L468","t":"tv","b":["ADMIRAL"]},{"c":"L467JV","t":"tv","b":["JVC"]},{"c":"L467","t":"tv","b":["PHILCO","SANYO","PIONEER","NOBLEX"]},{"c":"L466","t":"tv","b":["SERIE DORADA"]},{"c":"L465","t":"tv","b":["TOP HOUSE","ILO"]},{"c":"L464","t":"tv","b":["KEN BROWN"]},{"c":"L463","t":"tv","b":["LG"]},{"c":"L459","t":"tv","b":["TONOMAC","SERIE DORADA","AUDINAC","ADMIRAL","SUZUKI","NEX"]},{"c":"L457","t":"tv","b":["TCL","TELEFUNKEN","RCA"]},{"c":"L455","t":"tv","b":["SUZUKI","ADMIRAL","TONOMAC","AUDINAC"]},{"c":"L454","t":"tv","b":["TCL","PHILCO","TELEFUNKEN","RCA"]},{"c":"L453","t":"tv","b":["TCL","PHILCO","TELEFUNKEN","RCA"]},{"c":"L452","t":"tv","b":["JVC","HITACHI","BGH","HISENSE","TELEFUNKEN","RCA","SANYO","PANAVOX","PHILCO"]},{"c":"L451","t":"tv","b":["SAMSUNG"]},{"c":"L450","t":"tv","b":["KEN BROWN","TONOMAC","ADMIRAL","SERIE DORADA","NEX"]},{"c":"L449","t":"tv","b":["TONOMAC","ADMIRAL","SUZUKI","DEWO"]},{"c":"L448","t":"tv","b":["RCA"]},{"c":"L446","t":"tv","b":["HISENSE","TELEFUNKEN","NOBLEX","PHILCO","BGH"]},{"c":"L445","t":"tv","b":["PHILCO","SANYO","NOBLEX","SANSEI"]},{"c":"L444","t":"tv","b":["PANASONIC"]},{"c":"L443","t":"tv","b":["SAMSUNG"]},{"c":"L442","t":"tv","b":["KEN BROWN","TONOMAC","SERIE DORADA","ADMIRAL"]},{"c":"L441","t":"tv","b":["ADMIRAL","SERIE DORADA"]},{"c":"L440","t":"tv","b":["HITACHI","SANYO","NOBLEX","TELEFUNKEN","PHILCO","SANSEI","JVC"]},{"c":"L438","t":"tv","b":["PANASONIC"]},{"c":"L437","t":"tv","b":["LG"]},{"c":"L436","t":"tv","b":["TOP HOUSE","ILO","RCA"]},{"c":"L435","t":"tv","b":["PHILCO","SANYO","NOBLEX","SANSEI","JVC"]},{"c":"L434","t":"tv","b":["SONY"]},{"c":"L432","t":"tv","b":["TCL","RCA","GRUNDIG"]},{"c":"L431","t":"tv","b":["HITACHI"]},{"c":"L430","t":"tv","b":["PHILIPS"]},{"c":"L429","t":"tv","b":["RCA","TCL"]},{"c":"L428","t":"tv","b":["LG"]},{"c":"L427","t":"tv","b":["CORADIR"]},{"c":"L426","t":"tv","b":["JVC"]},{"c":"L425","t":"tv","b":["ADMIRAL","GRUNDIG","NOBLEX","SANSEI","FISHER","RECCO","TELEFUNKEN","BLUESTAR","ILO"]},{"c":"L424","t":"tv","b":["PHILCO","SANYO","NOBLEX","SANSEI","JVC"]},{"c":"L422","t":"tv","b":["HITACHI"]},{"c":"L421","t":"tv","b":["SANYO","NOBLEX","PHILCO"]},{"c":"L420","t":"tv","b":["BGH","TELEFUNKEN","SANSEI","KEN BROWN"]},{"c":"L419","t":"tv","b":["BGH","TELEFUNKEN","NOBLEX"]},{"c":"L418","t":"tv","b":["PHILIPS"]},{"c":"L416","t":"tv","b":["TCL","RCA"]},{"c":"L415","t":"tv","b":["LG"]},{"c":"L409","t":"tv","b":["HITACHI"]},{"c":"L408","t":"tv","b":["SANYO","PHILCO","SANSEI"]},{"c":"L406","t":"tv","b":["PHILIPS"]},{"c":"L401","t":"tv","b":["AOC"]}]</script>
+<script src="ocr/tesseract.min.js" defer></script>
+<script>
+{
+const WA='5493865574812';
+const PRICE={aire:14000,tv:11000};
+const TYPE={aire:'Aire acondicionado',tv:'Televisor',porton:'Portón'};
+const CAT=JSON.parse(document.getElementById('data').textContent);
+const PORTON=[
+ {c:'Control Rossi RC 2B',b:['ROSSI'],n:'Original Rossi, 2 botones'},
+ {c:'Transmisor SEG TX Play',b:['SEG'],n:'433 MHz'},
+ {c:'Transmisor SEG 4 canales Plus',b:['SEG'],n:'433 MHz, 4 botones'},
+ {c:'Transmisor JFL 433',b:['JFL'],n:'433 MHz'},
+ {c:'Control copiador 433 MHz',b:['PPA','PECCININ','GAREN','MOTIC','DZ','OTRAS MARCAS'],n:'Copia controles de código fijo: traé el tuyo funcionando y te lo copiamos'}
+];
+PORTON.forEach(p=>p.t='porton');
+const ALL=CAT.concat(PORTON);
+const BRANDS=[...new Set(ALL.flatMap(x=>x.b))].filter(b=>!/^\(|PLACAS/.test(b)).sort((a,b)=>b.length-a.length);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const money=n=>'$'+n.toLocaleString('es-AR');
+let tipo='aire';
+const icon=t=>t==='aire'?'<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="3" width="18" height="34" rx="6" fill="#141414"/><rect x="14" y="7" width="12" height="8" rx="2" fill="#9fd8ff"/><circle cx="16" cy="21" r="2" fill="#ffcc00"/><circle cx="24" cy="21" r="2" fill="#fff"/><circle cx="16" cy="28" r="2" fill="#fff"/><circle cx="24" cy="28" r="2" fill="#fff"/></svg>'
+ :t==='tv'?'<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="12" y="2" width="16" height="36" rx="6" fill="#141414"/><circle cx="20" cy="9" r="2.5" fill="#e33"/><g fill="#fff"><circle cx="16" cy="16" r="1.6"/><circle cx="20" cy="16" r="1.6"/><circle cx="24" cy="16" r="1.6"/><circle cx="16" cy="21" r="1.6"/><circle cx="20" cy="21" r="1.6"/><circle cx="24" cy="21" r="1.6"/><circle cx="20" cy="30" r="4" fill="none" stroke="#fff" stroke-width="1.6"/></g></svg>'
+ :'<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="10" y="8" width="20" height="26" rx="8" fill="#141414"/><circle cx="20" cy="4" r="3" fill="#141414"/><g fill="#ffcc00"><circle cx="16" cy="17" r="2.6"/><circle cx="24" cy="17" r="2.6"/><circle cx="16" cy="25" r="2.6"/><circle cx="24" cy="25" r="2.6"/></g></svg>';
+function waLink(text){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(text)}
+$('waTop').href=waLink('Hola! Busco un control remoto, me pueden ayudar?');
+function score(item,qn,toks){
+  let s=0; const code=norm(item.c).replace(/ /g,'');
+  const qc=qn.replace(/ /g,'');
+  const num=(code.match(/\d+[A-Z0-9]*/)||[''])[0];
+  if(num&&(qc.includes(code)||qc.includes('LCD'+num)||new RegExp('(^| )(AR|L|LCD)? ?'+num+'( |$)').test(qn))) s+=50;
+  for(const b of item.b){const bn=norm(b); if(!bn) continue;
+    if((' '+qn+' ').includes(' '+bn+' ')) s+=20;
+    else if(toks.some(t=>t.length>=3&&bn.startsWith(t))) s+=8;}
+  return s;
+}
+function search(q,detected){
+  const qn=norm(q); const toks=qn.split(' ').filter(Boolean);
+  let list=ALL.filter(x=>x.t===tipo);
+  if(qn){list=list.map(x=>({x,s:score(x,qn,toks)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s||a.x.b.length-b.x.b.length).map(o=>o.x);}
+  else if(!detected){list=[];}
+  render(list,qn,q);
+}
+function render(list,qn,q){
+  const grid=$('grid'),empty=$('empty'),count=$('count');
+  const toks=qn?qn.split(' '):[];
+  if(!list.length){grid.innerHTML='';count.textContent='';
+    if(qn){empty.hidden=false;empty.innerHTML='<b>No encontramos "'+esc(q)+'" en '+esc(TYPE[tipo].toLowerCase())+'.</b><p>Probá con otra pestaña o escribí solo la marca. También podés <a href="'+waLink('Hola! Busco un control para '+TYPE[tipo].toLowerCase()+' '+q+'. Les mando una foto del control.')+'">mandarnos una foto por WhatsApp</a> y te decimos cuál te sirve.</p>';}
+    else empty.hidden=true; return;}
+  empty.hidden=false;
+  empty.innerHTML='<b>Si aparecen varios, mandanos una foto de tu control</b> y te confirmamos cuál es. <a href="'+waLink('Hola! Busco un control para '+TYPE[tipo].toLowerCase()+(q?' '+q:'')+'. Les mando una foto para confirmar cuál me sirve.')+'">Abrir WhatsApp</a>';
+  count.textContent=list.length===1?'1 control te sirve':list.length+' controles posibles';
+  grid.innerHTML=list.slice(0,48).map(x=>{
+    const br=x.b.map(b=>{const bn=norm(b);const hit=toks.some(t=>t.length>=2&&(bn===t||bn.startsWith(t)||(' '+qn+' ').includes(' '+bn+' ')));return hit?'<mark>'+esc(b)+'</mark>':esc(b)}).join(', ');
+    const pr=PRICE[x.t]?'<div class="pr">'+money(PRICE[x.t])+' <small>contado</small></div>':'<div class="pr"><small>Consultá precio</small></div>';
+    const name=x.t==='porton'?x.c:'Código '+x.c;
+    const msg='Hola! Quiero el control '+(x.t==='porton'?x.c:x.c+' para '+TYPE[x.t].toLowerCase())+'. Lo tienen?';
+    return '<article class="card"><div class="h">'+icon(x.t)+'<div><h3>'+esc(name)+'</h3><div class="k">'+esc(TYPE[x.t])+(x.n?' · '+esc(x.n):'')+'</div></div></div><div class="br"><span class="k">Sirve para:</span> '+br+'</div>'+pr+'<a class="btn" href="'+waLink(msg)+'">Lo quiero por WhatsApp</a></article>';
+  }).join('');
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  tipo=b.dataset.t; document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('q').placeholder=tipo==='aire'?'Ej: BGH, Surrey, Philco':tipo==='tv'?'Ej: Samsung, Noblex, LG':'Ej: Rossi, SEG, PPA';
+  search($('q').value);
+}));
+$('form').addEventListener('submit',e=>{e.preventDefault();search($('q').value)});
+$('q').addEventListener('input',()=>search($('q').value));
+
+/* ---------- Foto ---------- */
+function setStatus(html){const s=$('status');s.hidden=false;s.innerHTML=html}
+function detect(text){
+  const tn=' '+norm(text)+' ';
+  const brands=BRANDS.filter(b=>{const bn=norm(b);return bn.length>=2&&tn.includes(' '+bn+' ')});
+  const codes=[...tn.matchAll(/ (AR ?8\d\d[A-Z]?|LCD ?\d{3}[A-Z]?|L ?[4-6]\d\d[A-Z]?) /g)].map(m=>m[1].replace(/ /g,''));
+  let t=null;
+  if(/AIRE|A C|COOL|HEAT|FAN|SWING|TEMP|MODE|SLEEP|TURBO/.test(tn)) t='aire';
+  else if(/TV|INPUT|SOURCE|MENU|VOL|CH |NETFLIX|YOUTUBE|SMART|HDMI|GUIDE/.test(tn)) t='tv';
+  return {brands,codes,t};
+}
+let sampleP=null;
+function getSample(){ if(!sampleP){ sampleP=(window.claude?.use?window.claude.use('sample'):Promise.resolve(null)).catch(()=>null);} return sampleP; }
+getSample();
+async function withClaude(sample,file,imgUrl){
+  const lim=await sample.limits?.().catch(()=>null);
+  if(lim&&!lim.images) return null;
+  const cat=ALL.filter(x=>x.t!=='porton').map(x=>x.c+': '+x.b.join(' ')).join('\n')+'\nPORTON: '+PORTON.map(p=>p.c+' ('+p.b.join(' ')+')').join('; ');
+  const prompt='Sos vendedor experto en controles remotos de reemplazo. Mirá la foto del control remoto del cliente. Decí qué tipo de control es (aire, tv, porton u otro), la marca y el modelo que se lean impresos, y elegí del catálogo hasta 3 códigos que le sirvan, basándote en la marca, el modelo y la forma y botonera del control. Si no estás seguro, decilo. Catálogo (código: marcas compatibles):\n'+cat+'\nRespondé solo JSON: {"tipo":"aire|tv|porton|otro","marca":"","modelo":"","codigos":["..."],"seguro":true|false,"explicacion":"una frase corta en español rioplatense para el cliente"}';
+  return await sample.json(prompt,{images:[file],modelTier:'default'});
+}
+function idb(mode,fn){return new Promise((res,rej)=>{const o=indexedDB.open('keyval-store');o.onupgradeneeded=()=>o.result.createObjectStore('keyval');o.onerror=()=>rej(o.error);o.onsuccess=()=>{const tx=o.result.transaction('keyval',mode);const r=fn(tx.objectStore('keyval'));tx.oncomplete=()=>res(r.result);tx.onerror=()=>rej(tx.error)}})}
+async function primeLang(){
+  const K='./eng.traineddata';
+  const have=await idb('readonly',s=>s.get(K)).catch(()=>null);
+  if(have) return;
+  const t=await (await fetch('ocr/eng.txt')).text();
+  const bin=atob(t.trim());const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  await idb('readwrite',s=>s.put(u,K));
+}
+async function withOCR(file,onP){
+  if(!window.Tesseract) throw new Error('OCR no disponible');
+  await primeLang();
+  const base=new URL('ocr/',location.href).href;
+  const w=await Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base.replace(/\/$/,''),gzip:true,cacheMethod:'readOnly',logger:m=>{if(m.status==='recognizing text')onP(m.progress)}});
+  try{const r=await w.recognize(file);return r.data.text||''}finally{w.terminate()}
+}
+function showFound(list,why,img){
+  const tipos=[...new Set(list.map(x=>x.t))];
+  if(tipos.length===1&&tipos[0]!==tipo){tipo=tipos[0];document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tipo));}
+  render(list,norm(list.flatMap(x=>x.b).join(' ')),'');
+}
+$('file').addEventListener('change',async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const url=URL.createObjectURL(file);
+  const waMsg='Hola! Les mando la foto de mi control para que me digan cuál me sirve.';
+  const fallback='<p class="why">Si no es el tuyo, <a href="'+waLink(waMsg)+'">mandanos la foto por WhatsApp</a> (adjuntala en el chat) y te respondemos.</p>';
+  setStatus('<img src="'+url+'" alt="Tu control"><div class="msg"><p><b>Mirando tu control…</b></p><div class="bar"><i id="pbar"></i></div></div>');
+  $('status').scrollIntoView({behavior:'smooth',block:'start'});
+  const sample=await Promise.race([getSample(),new Promise(r=>setTimeout(()=>r(null),1500))]);
+  if(sample){
+    try{
+      const r=await withClaude(sample,file,url);
+      if(r){
+        const codes=(r.codigos||[]).map(c=>norm(c).replace(/ /g,''));
+        const list=ALL.filter(x=>codes.includes(norm(x.c).replace(/ /g,''))||codes.includes(norm(x.c).replace(/ /g,'').replace(/^L/,'LCD')));
+        setStatus('<img src="'+url+'" alt="Tu control"><div class="msg"><p><b>'+esc(r.marca||'')+' '+esc(r.modelo||'')+'</b></p><p>'+esc(r.explicacion||'')+'</p>'+(r.seguro?'':'<p class="why">No estamos 100% seguros: confirmalo con nosotros.</p>')+fallback+'</div>');
+        if(list.length){showFound(list);return}
+      }
+    }catch(err){ if(err&&err.code==='rate_limited'){} }
+  }
+  try{
+    const text=await withOCR(file,p=>{const b=$('pbar');if(b)b.style.width=Math.round(p*100)+'%'});
+    const d=detect(text);
+    if(d.t&&d.t!==tipo){tipo=d.t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tipo));}
+    if(d.codes.length||d.brands.length){
+      const q=d.codes.concat(d.brands).join(' ');
+      $('q').value=q; search(q);
+      if(!$('grid').children.length){ for(const t of ['aire','tv','porton']){tipo=t;search(q);if($('grid').children.length){document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tipo));break}} }
+      setStatus('<img src="'+url+'" alt="Tu control"><div class="msg"><p><b>Leímos en tu control: '+esc(d.codes.concat(d.brands).join(', '))+'</b></p><p>Estos son los controles que le sirven a esa marca. Si hay varios, compará la botonera o confirmalo con nosotros.</p>'+fallback+'</div>');
+    }else{
+      setStatus('<img src="'+url+'" alt="Tu control"><div class="msg"><p><b>No pudimos leer la marca en la foto.</b></p><p>Probá con otra foto más cerca de donde dice la marca o el modelo (a veces está en la parte de atrás), o escribila arriba.</p>'+fallback+'</div>');
+    }
+  }catch(err){
+    setStatus('<img src="'+url+'" alt="Tu control"><div class="msg"><p><b>No pudimos analizar la foto desde este navegador.</b></p><p>Escribí la marca arriba o mandanos la foto.</p>'+fallback+'</div>');
+  }
+  e.target.value='';
+});
+addEventListener('claude:export',e=>e.detail.setRows('#grid',ALL.map(x=>({Código:x.c,Tipo:TYPE[x.t],'Sirve para':x.b.join(', ')}))));
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#q').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

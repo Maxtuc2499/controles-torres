@@ -122,7 +122,8 @@ footer .wrap{padding-block:16px}
 <script>
 {
 const WA='5493865574812';
-const PRICE={aire:14000,tv:11000};
+const PRICE={aire:16000,tv:13000};
+const PRICE_COD={L403:11000,L405:11000,L406:11000,L408:11000,L647:15000};
 const TYPE={aire:'Aire acondicionado',tv:'Televisor',porton:'Portón'};
 const CAT=JSON.parse(document.getElementById('data').textContent);
 const FOTOS=JSON.parse(document.getElementById('fotos').textContent);
@@ -175,7 +176,7 @@ function render(list,qn,q){
   count.textContent=list.length===1?'1 control te sirve':list.length+' controles posibles';
   grid.innerHTML=list.slice(0,48).map(x=>{
     const br=x.b.map(b=>{const bn=norm(b);const hit=toks.some(t=>t.length>=2&&(bn===t||bn.startsWith(t)||(' '+qn+' ').includes(' '+bn+' ')));return hit?'<mark>'+esc(b)+'</mark>':esc(b)}).join(', ');
-    const pr=PRICE[x.t]?'<div class="pr">'+money(PRICE[x.t])+' <small>contado</small></div>':'<div class="pr"><small>Consultá precio</small></div>';
+    const pv=PRICE_COD[x.c]||PRICE[x.t];const pr=pv?'<div class="pr">'+money(pv)+' <small>contado</small></div>':'<div class="pr"><small>Consultá precio</small></div>';
     const name=x.t==='porton'?x.c:'Código '+x.c;
     const msg='Hola! Quiero el control '+(x.t==='porton'?x.c:x.c+' para '+TYPE[x.t].toLowerCase())+'. Lo tienen?';
     const f=FOTOS[x.c];

@@ -31,18 +31,27 @@ Respondé SOLO un JSON, sin texto alrededor:
   try {
     let text = '';
     if (gkey) {
-      const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-        method: 'POST',
-        headers: { 'x-goog-api-key': gkey, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [ { inline_data: { mime_type: 'image/jpeg', data } }, { text: prompt } ] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
-        })
-      });
-      const j = await r.json();
-      if (!r.ok) return res.status(502).json({ error: 'api', detail: j?.error?.status || r.status });
-      text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+      const models = (process.env.GEMINI_MODEL || 'gemini-flash-latest,gemini-2.5-flash,gemini-flash-lite-latest').split(',');
+      let last = '';
+      for (const model of models) {
+        try {
+          const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 20000);
+          const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model.trim() + ':generateContent', {
+            method: 'POST', signal: ctl.signal,
+            headers: { 'x-goog-api-key': gkey, 'content-type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [ { inline_data: { mime_type: 'image/jpeg', data } }, { text: prompt } ] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.2, thinkingConfig: { thinkingBudget: 0 } }
+            })
+          });
+          clearTimeout(tm);
+          const j = await r.json();
+          if (!r.ok) { last = model + ':' + (j?.error?.status || r.status); continue; }
+          text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+          if (text) break;
+        } catch (e) { last = model + ':timeout'; }
+      }
+      if (!text) return res.status(502).json({ error: 'api', detail: last });
     } else {
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',

@@ -8,8 +8,9 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
   const origin = req.headers.origin || '';
   if (origin && !ALLOWED.test(origin)) return res.status(403).json({ error: 'origin' });
+  const gkey = process.env.GEMINI_API_KEY;
   const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return res.status(503).json({ error: 'sin_clave' });
+  if (!gkey && !key) return res.status(503).json({ error: 'sin_clave' });
 
   const { image, catalog } = req.body || {};
   if (typeof image !== 'string' || image.length > 2_800_000) return res.status(400).json({ error: 'imagen' });
@@ -28,21 +29,37 @@ Respondé SOLO un JSON, sin texto alrededor:
 {"tipo":"aire|tv|porton|otro","marca":"","modelo":"","codigos":["..."],"seguro":true,"explicacion":"una frase corta para el cliente, en castellano rioplatense"}`;
 
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({
-        model: process.env.CLAUDE_MODEL || 'claude-sonnet-5-5',
-        max_tokens: 400,
-        messages: [{ role: 'user', content: [
-          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } },
-          { type: 'text', text: prompt }
-        ] }]
-      })
-    });
-    const j = await r.json();
-    if (!r.ok) return res.status(502).json({ error: 'api', detail: j?.error?.type || r.status });
-    const text = (j.content || []).map(c => c.text || '').join('');
+    let text = '';
+    if (gkey) {
+      const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+        method: 'POST',
+        headers: { 'x-goog-api-key': gkey, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [ { inline_data: { mime_type: 'image/jpeg', data } }, { text: prompt } ] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+        })
+      });
+      const j = await r.json();
+      if (!r.ok) return res.status(502).json({ error: 'api', detail: j?.error?.status || r.status });
+      text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+    } else {
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        body: JSON.stringify({
+          model: process.env.CLAUDE_MODEL || 'claude-sonnet-5-5',
+          max_tokens: 400,
+          messages: [{ role: 'user', content: [
+            { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } },
+            { type: 'text', text: prompt }
+          ] }]
+        })
+      });
+      const j = await r.json();
+      if (!r.ok) return res.status(502).json({ error: 'api', detail: j?.error?.type || r.status });
+      text = (j.content || []).map(c => c.text || '').join('');
+    }
     const m = text.match(/\{[\s\S]*\}/);
     if (!m) return res.status(502).json({ error: 'formato' });
     return res.status(200).json(JSON.parse(m[0]));

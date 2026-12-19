@@ -16,7 +16,7 @@ async function foto(name) {
   return v;
 }
 
-async function gemini(key, parts) {
+async function gemini(key, parts, low) {
   const models = (process.env.GEMINI_MODEL || 'gemini-flash-latest,gemini-2.5-flash,gemini-flash-lite-latest').split(',');
   let last = '';
   for (const model of models) {
@@ -25,7 +25,7 @@ async function gemini(key, parts) {
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model.trim() + ':generateContent', {
         method: 'POST', signal: ctl.signal,
         headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.1 } })
+        body: JSON.stringify({ contents: [{ parts }], generationConfig: Object.assign({ responseMimeType: 'application/json', temperature: 0.1 }, low ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : {}) })
       });
       clearTimeout(tm);
       const j = await r.json();
@@ -66,7 +66,11 @@ tipo: aire = aire acondicionado (suelen ser blancos con pantalla LCD); tv = tele
     // Paso 2: comparar con nuestras fotos de ese tipo
     const pref = tipo === 'aire' ? /^AR/ : tipo === 'tv' ? /^L\d/ : /^[A-Z][a-z]/;
     const cands = Object.entries(fmap).filter(([c, f]) => pref.test(c) && /^[\w-]+\.(jpg|jpeg|png|webp)$/i.test(String(f)));
-    const seen = new Set(); const uniq = cands.filter(([c, f]) => !seen.has(f) && seen.add(f)).slice(0, 120);
+    const marcas = {}; cat.split('\n').forEach(l => { const i = l.indexOf(':'); if (i > 0) marcas[l.slice(0, i).trim()] = l.slice(i + 1).toUpperCase(); });
+    const mk = String(p1.marca || '').toUpperCase().trim();
+    let pool = cands;
+    if (mk.length >= 2) { const f = cands.filter(([c]) => (marcas[c] || '').includes(mk)); if (f.length) pool = f; }
+    const seen = new Set(); const uniq = pool.filter(([c, f]) => !seen.has(f) && seen.add(f)).slice(0, 80);
     const imgs = await Promise.all(uniq.map(async ([c, f]) => [c, await foto(f)]));
     const parts = [ { text: 'FOTO DEL CLIENTE:' }, cliente,
       { text: `Datos leídos: marca "${p1.marca || ''}", modelo "${p1.modelo || ''}", ${p1.forma || ''}.
@@ -79,7 +83,7 @@ ${cat}
 Elegí hasta 3 códigos de NUESTRAS fotos que sean el MISMO control que el del cliente o uno equivalente: compará forma del cuerpo, pantalla, disposición y color de los botones, y logotipos. Si se leyó la marca, priorizá los códigos que la listan. Ordená del más parecido al menos.
 Respondé SOLO JSON: {"codigos":["..."],"seguro":true|false,"explicacion":"una frase corta para el cliente, en castellano rioplatense"}
 "seguro" true solo si uno es claramente idéntico al del cliente.` });
-    const p2 = await gemini(key, parts);
+    const p2 = await gemini(key, parts, uniq.length > 25);
     return res.status(200).json({ tipo, marca: p1.marca || '', modelo: p1.modelo || '', codigos: p2.codigos || [], seguro: !!p2.seguro, explicacion: p2.explicacion || '' });
   } catch (e) {
     return res.status(502).json({ error: 'api', detail: String(e.message || e).slice(0, 300) });

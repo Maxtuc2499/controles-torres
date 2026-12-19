@@ -16,16 +16,16 @@ async function foto(name) {
   return v;
 }
 
-async function gemini(key, parts, low) {
+async function gemini(key, parts, low, think) {
   const models = (process.env.GEMINI_MODEL || 'gemini-2.5-flash,gemini-flash-lite-latest,gemini-flash-latest').split(',');
   let last = '';
   for (const model of models) {
     try {
-      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 18000);
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model.trim() + ':generateContent', {
         method: 'POST', signal: ctl.signal,
         headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts }], generationConfig: Object.assign({ responseMimeType: 'application/json', temperature: 0.1 }, model.includes('2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {}, low ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : {}) })
+        body: JSON.stringify({ contents: [{ parts }], generationConfig: Object.assign({ responseMimeType: 'application/json', temperature: 0.1 }, model.includes('2.5') ? { thinkingConfig: { thinkingBudget: think || 0 } } : {}, low ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : {}) })
       });
       clearTimeout(tm);
       const j = await r.json();
@@ -86,7 +86,7 @@ ${cat}
 Elegí hasta 3 códigos de NUESTRAS fotos que sean el MISMO control que el del cliente o uno equivalente: compará forma del cuerpo, pantalla, disposición y color de los botones, y logotipos. Si se leyó la marca, priorizá los códigos que la listan. Ordená del más parecido al menos.
 Respondé SOLO JSON: {"codigos":["..."],"seguro":true|false,"explicacion":"una frase corta para el cliente, en castellano rioplatense"}
 "seguro" true solo si uno es claramente idéntico al del cliente.` });
-    const p2 = await gemini(key, parts, uniq.length > 25);
+    const p2 = await gemini(key, parts, uniq.length > 25, 2048);
     return res.status(200).json({ tipo, marca: p1.marca || '', modelo: p1.modelo || '', codigos: p2.codigos || [], seguro: !!p2.seguro, explicacion: p2.explicacion || '', t: T.concat(Date.now()).map((x, i, a) => i ? x - a[i - 1] : 0).slice(1), n: uniq.length });
   } catch (e) {
     return res.status(502).json({ error: 'api', detail: String(e.message || e).slice(0, 300) });

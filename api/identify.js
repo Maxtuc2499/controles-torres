@@ -17,15 +17,15 @@ async function foto(name) {
 }
 
 async function gemini(key, parts, low) {
-  const models = (process.env.GEMINI_MODEL || 'gemini-flash-latest,gemini-2.5-flash,gemini-flash-lite-latest').split(',');
+  const models = (process.env.GEMINI_MODEL || 'gemini-2.5-flash,gemini-flash-lite-latest,gemini-flash-latest').split(',');
   let last = '';
   for (const model of models) {
     try {
-      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 18000);
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model.trim() + ':generateContent', {
         method: 'POST', signal: ctl.signal,
         headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts }], generationConfig: Object.assign({ responseMimeType: 'application/json', temperature: 0.1 }, low ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : {}) })
+        body: JSON.stringify({ contents: [{ parts }], generationConfig: Object.assign({ responseMimeType: 'application/json', temperature: 0.1 }, model.includes('2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {}, low ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : {}) })
       });
       clearTimeout(tm);
       const j = await r.json();

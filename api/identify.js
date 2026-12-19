@@ -35,21 +35,21 @@ Respondé SOLO un JSON, sin texto alrededor:
       let last = '';
       for (const model of models) {
         try {
-          const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 20000);
+          const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
           const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model.trim() + ':generateContent', {
             method: 'POST', signal: ctl.signal,
             headers: { 'x-goog-api-key': gkey, 'content-type': 'application/json' },
             body: JSON.stringify({
               contents: [{ parts: [ { inline_data: { mime_type: 'image/jpeg', data } }, { text: prompt } ] }],
-              generationConfig: { responseMimeType: 'application/json', temperature: 0.2, thinkingConfig: { thinkingBudget: 0 } }
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
             })
           });
           clearTimeout(tm);
           const j = await r.json();
-          if (!r.ok) { last = model + ':' + (j?.error?.status || r.status); continue; }
+          if (!r.ok) { last += model + ':' + (j?.error?.status || r.status) + ' ' + String(j?.error?.message || '').slice(0,120) + ' | '; continue; }
           text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
           if (text) break;
-        } catch (e) { last = model + ':timeout'; }
+        } catch (e) { last += model + ':timeout | '; }
       }
       if (!text) return res.status(502).json({ error: 'api', detail: last });
     } else {

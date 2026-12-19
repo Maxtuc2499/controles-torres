@@ -213,12 +213,15 @@ async function primeLang(){
   const bin=atob(t.trim());const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   await idb('readwrite',s=>s.put(u,K));
 }
+async function loadImg(file){const u=URL.createObjectURL(file);const im=new Image();im.src=u;await im.decode();return im}
+async function shrink(file,max){const im=await loadImg(file);const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.85)}
+async function prep(file,invert){const im=await loadImg(file);const k=Math.min(2.5,1800/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;let lo=255,hi=0;const g=new Uint8Array(p.length/4);for(let i=0;i<g.length;i++){const v=(p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11)|0;g[i]=v;if(v<lo)lo=v;if(v>hi)hi=v}const sc=255/Math.max(1,hi-lo);for(let i=0;i<g.length;i++){let v=(g[i]-lo)*sc;if(invert)v=255-v;p[i*4]=p[i*4+1]=p[i*4+2]=v}x.putImageData(d,0,0);return c}
 async function withOCR(file,onP){
   if(!window.Tesseract) throw new Error('OCR no disponible');
   await primeLang();
   const base=new URL('ocr/',location.href).href;
   const w=await Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base.replace(/\/$/,''),gzip:true,cacheMethod:'readOnly',logger:m=>{if(m.status==='recognizing text')onP(m.progress)}});
-  try{const r=await w.recognize(file);return r.data.text||''}finally{w.terminate()}
+  try{let t='';for(const inv of [false,true]){const r=await w.recognize(await prep(file,inv));t+=' '+(r.data.text||'')}return t}finally{w.terminate()}
 }
 function showFound(list,why,img){
   const tipos=[...new Set(list.map(x=>x.t))];
@@ -232,17 +235,25 @@ $('file').addEventListener('change',async e=>{
   const fallback='<p class="why">Si no es el tuyo, <a href="'+waLink(waMsg)+'">mandanos la foto por WhatsApp</a> (adjuntala en el chat) y te respondemos.</p>';
   setStatus('<img src="'+url+'" alt="Tu control"><div class="msg"><p><b>Mirando tu control…</b></p><div class="bar"><i id="pbar"></i></div></div>');
   $('status').scrollIntoView({behavior:'smooth',block:'start'});
-  const sample=await Promise.race([getSample(),new Promise(r=>setTimeout(()=>r(null),1500))]);
-  if(sample){
+  let r=null;
+  if(!/claude|claudeusercontent/.test(location.hostname)){
     try{
-      const r=await withClaude(sample,file,url);
-      if(r){
-        const codes=(r.codigos||[]).map(c=>norm(c).replace(/ /g,''));
-        const list=ALL.filter(x=>codes.includes(norm(x.c).replace(/ /g,''))||codes.includes(norm(x.c).replace(/ /g,'').replace(/^L/,'LCD')));
-        setStatus('<img src="'+url+'" alt="Tu control"><div class="msg"><p><b>'+esc(r.marca||'')+' '+esc(r.modelo||'')+'</b></p><p>'+esc(r.explicacion||'')+'</p>'+(r.seguro?'':'<p class="why">No estamos 100% seguros: confirmalo con nosotros.</p>')+fallback+'</div>');
-        if(list.length){showFound(list);return}
-      }
-    }catch(err){ if(err&&err.code==='rate_limited'){} }
+      const img=await shrink(file,1280);
+      const cat=ALL.map(x=>x.c+': '+x.b.join(' ')).join('\n');
+      const resp=await fetch('/api/identify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:img,catalog:cat})});
+      if(resp.ok) r=await resp.json();
+    }catch(err){}
+  }else{
+    const sample=await Promise.race([getSample(),new Promise(res=>setTimeout(()=>res(null),1500))]);
+    if(sample){try{r=await withClaude(sample,file,url)}catch(err){}}
+  }
+  if(r&&(r.marca||(r.codigos||[]).length)){
+    const codes=(r.codigos||[]).map(c=>norm(c).replace(/ /g,''));
+    let list=ALL.filter(x=>{const k=norm(x.c).replace(/ /g,'');return codes.includes(k)||codes.includes(k.replace(/^L/,'LCD'))});
+    if(r.tipo&&TYPE[r.tipo]){tipo=r.tipo;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tipo));}
+    setStatus('<img src="'+url+'" alt="Tu control"><div class="msg"><p><b>'+esc(((r.marca||'')+' '+(r.modelo||'')).trim()||'Tu control')+'</b></p><p>'+esc(r.explicacion||'')+'</p>'+(r.seguro===false?'<p class="why">No estamos 100% seguros: confirmalo con nosotros.</p>':'')+fallback+'</div>');
+    if(list.length){showFound(list);e.target.value='';return}
+    if(r.marca){$('q').value=r.marca;search(r.marca);if($('grid').children.length){e.target.value='';return}}
   }
   try{
     const text=await withOCR(file,p=>{const b=$('pbar');if(b)b.style.width=Math.round(p*100)+'%'});

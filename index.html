@@ -242,14 +242,14 @@ $('file').addEventListener('change',async e=>{
   const url=URL.createObjectURL(file);
   const waMsg='Hola! Les mando la foto de mi control para que me digan cuál me sirve.';
   const fallback='<p class="why">Si no es el tuyo, <a href="'+waLink(waMsg)+'">mandanos la foto por WhatsApp</a> (adjuntala en el chat) y te respondemos.</p>';
-  setStatus('<img src="'+url+'" alt="Tu control"><div class="msg"><p><b>Mirando tu control…</b></p><div class="bar"><i id="pbar"></i></div></div>');
+  setStatus('<img src="'+url+'" alt="Tu control"><div class="msg"><p><b>Comparando tu control con los nuestros…</b></p><p class="why">Tarda unos segundos.</p><div class="bar"><i id="pbar"></i></div></div>');
   $('status').scrollIntoView({behavior:'smooth',block:'start'});
   let r=null;
   if(!/claude|claudeusercontent/.test(location.hostname)){
     try{
       const img=await shrink(file,1280);
       const cat=ALL.map(x=>x.c+': '+x.b.join(' ')).join('\n');
-      const resp=await fetch('/api/identify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:img,catalog:cat})});
+      const resp=await fetch('/api/identify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:img,catalog:cat,fotos:FOTOS})});
       if(resp.ok) r=await resp.json();
     }catch(err){}
   }else{
@@ -258,7 +258,7 @@ $('file').addEventListener('change',async e=>{
   }
   if(r&&(r.marca||(r.codigos||[]).length)){
     const codes=(r.codigos||[]).map(c=>norm(c).replace(/ /g,''));
-    let list=ALL.filter(x=>{const k=norm(x.c).replace(/ /g,'');return codes.includes(k)||codes.includes(k.replace(/^L/,'LCD'))});
+    const key=x=>norm(x.c).replace(/ /g,'');let list=codes.map(c=>ALL.find(x=>key(x)===c||key(x).replace(/^L/,'LCD')===c)).filter(Boolean);
     if(r.tipo&&TYPE[r.tipo]){tipo=r.tipo;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tipo));}
     setStatus('<img src="'+url+'" alt="Tu control"><div class="msg"><p><b>'+esc(((r.marca||'')+' '+(r.modelo||'')).trim()||'Tu control')+'</b></p><p>'+esc(r.explicacion||'')+'</p>'+(r.seguro===false?'<p class="why">No estamos 100% seguros: confirmalo con nosotros.</p>':'')+fallback+'</div>');
     if(list.length){showFound(list);e.target.value='';return}
